@@ -1,0 +1,6 @@
+treatments,blocks,one_random_layout_known,random_blocks_not_known,best_fixed_layout,best_mixture,opponent_can_force
+4,4,0.281,0.272,0.0965,0.0693,0.0655
+6,4,0.331,0.324,0.103,0.0813,0.0783
+5,5,0.267,0.259,0.0908,0.0619,0.0589
+8,4,0.355,0.35,0.127,0.0898,0.0858
+12,3,0.451,0.433,0.164,0.157,0.149
