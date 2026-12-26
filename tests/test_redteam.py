@@ -157,3 +157,30 @@ def test_command_line(tmp_path, capsys):
     assert out.read_text(encoding="utf8").count("<svg") == 5
     example = Path(__file__).parents[1] / "examples" / "layout.csv"
     assert main([str(example)]) == 0
+
+
+def test_harden_from_the_command_line(tmp_path, capsys):
+    f, g = tmp_path / "l.csv", tmp_path / "better.csv"
+    f.write_text("A,B,C,D\n" * 4, encoding="utf-8-sig")  # as a spreadsheet saves it
+    assert R.Trial.read(f).names == ["A", "B", "C", "D"]
+    assert main([str(f), "--harden", str(g)]) == 0
+    assert "hardened" in capsys.readouterr().out
+    old, new = R.Trial.read(f), R.Trial.read(g)
+    assert all(sorted(row) == ["A", "B", "C", "D"] for row in new.grid)
+    assert R.trend(new).harm < 0.6 * R.trend(old).harm
+
+
+@pytest.mark.parametrize(
+    "text,word",
+    [
+        ("A,A\nB,B\n", "cannot compare"),
+        ("A,B\nA\n", "same length"),
+        ("A,A,B\nB,A,B\n", "every row"),
+    ],
+)
+def test_the_command_line_explains_problems(tmp_path, capsys, text, word):
+    f = tmp_path / "l.csv"
+    f.write_text(text)
+    with pytest.raises(SystemExit):
+        main([str(f), "--harden", str(tmp_path / "x.csv")])
+    assert word in capsys.readouterr().err

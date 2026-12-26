@@ -30,9 +30,16 @@ class Trial:
 
     @staticmethod
     def read(path, blocks: str = "rows") -> "Trial":
-        """A CSV file that looks like the field: one line per row, one cell per plot."""
-        with Path(path).open(encoding="utf8", newline="") as f:
+        """A CSV file that looks like the field: one line per row, one cell per plot.
+
+        Spreadsheets put an invisible mark (BOM) at the start of the file; it is ignored.
+        """
+        with Path(path).open(encoding="utf-8-sig", newline="") as f:
             return Trial.of([row for row in csv.reader(f) if any(c.strip() for c in row)], blocks)
+
+    def write(self, path) -> None:
+        with Path(path).open("w", encoding="utf8", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows(self.grid)
 
     @cached_property
     def shape(self) -> tuple[int, int]:
