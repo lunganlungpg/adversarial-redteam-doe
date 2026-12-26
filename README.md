@@ -18,6 +18,7 @@ cd adversarial-redteam-doe
 pip install -e ".[dev]"
 pytest
 redteam examples/layout.csv --html report.html     # your layout: a CSV file that looks like the field
+redteam examples/layout.csv --harden better.csv    # and a layout that is harder to attack
 python examples/run.py                             # rebuilds results/ and assets/, a few seconds
 ```
 
